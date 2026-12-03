@@ -1,0 +1,5 @@
+build/
+Energie.xcodeproj/
+.omc/
+Local.xcconfig
+__pycache__/

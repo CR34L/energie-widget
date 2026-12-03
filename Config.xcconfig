@@ -1,0 +1,12 @@
+// Shared build settings. Put your own values in Local.xcconfig (git-ignored),
+// see Local.xcconfig.example. A widget needs a real signing team because the
+// app and the widget share data through an app group named after it.
+DEVELOPMENT_TEAM =
+BUNDLE_PREFIX = io.github.cr34l.energie
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = Apple Development
+// Endpoint used until one is set from the menu bar ("Endpoint…"). Empty = none.
+ENERGIE_DEFAULT_ENDPOINT =
+APP_GROUP = $(DEVELOPMENT_TEAM).$(BUNDLE_PREFIX)
+
+#include? "Local.xcconfig"
