@@ -125,7 +125,7 @@ struct TodayView: View {
     let t: Snapshot.Today?
     let compact: Bool
     var body: some View {
-        VStack(alignment: .leading, spacing: compact ? 5 : 7) {
+        VStack(alignment: .leading, spacing: compact ? 4 : 7) {
             HStack {
                 Text(L("Today", "Heute")).font(.caption.weight(.semibold))
                 Spacer()
@@ -137,9 +137,7 @@ struct TodayView: View {
             Row(icon: "bolt.fill", color: .red, label: L("Grid", "Bezug"), value: Fmt.kwh(t?.gridKWh))
             Row(icon: "battery.75percent", color: .green, label: L("Battery", "Batterie"), value: Fmt.kwh(t?.batteryKWh))
             Row(icon: "sun.max.fill", color: .yellow, label: L("Solar", "Sonne"), value: Fmt.kwh(t?.pvKWh))
-            if !compact {
-                Row(icon: "eurosign.circle", color: .secondary, label: L("Grid cost", "Netzkosten"), value: Fmt.eur(t?.gridCostEUR))
-            }
+            Row(icon: "eurosign.circle", color: .secondary, label: L("Cost", "Kosten"), value: Fmt.eur(t?.gridCostEUR))
         }
     }
 }
