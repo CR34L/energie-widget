@@ -9,13 +9,24 @@ network. That can be anything that speaks HTTP: a Home Assistant bridge (an
 example is included), a script next to your inverter, or an existing home
 energy stack.
 
-- **Sizes:** small (four rows) and medium (four tiles plus the price).
+- **Now:** grid, solar, battery and house power.
+- **Today:** energy since midnight from the grid, the battery and the sun, with
+  a stacked bar, house total and grid cost.
+- **Sizes:** small and medium show *Now* or *Today* (choose under *Edit
+  Widget*); large shows both.
 - **Refresh:** 1 s, 2 s, 5 s, 10 s or 30 s, chosen per widget under *Edit Widget*.
 - **Menu bar agent:** a small background app. It fetches the values, stores
   them for the widget, shows the house load in the menu bar, and starts at
   login.
 - **Languages:** German or English, following the system language.
 - **No secrets on the Mac:** the endpoint needs no token.
+
+<p>
+  <img src="docs/small-now.png" width="170" alt="Small widget, now">
+  <img src="docs/small-today.png" width="170" alt="Small widget, today">
+  <img src="docs/medium-today.png" width="364" alt="Medium widget, today">
+</p>
+<img src="docs/large.png" width="364" alt="Large widget, now and today">
 
 ## How it works
 
@@ -42,7 +53,14 @@ All power values are in watts. Any value may be `null`.
   "battery_w": 1008,
   "house_w": 1341,
   "soc": 87,
-  "price": 0.3159
+  "price": 0.3159,
+  "today": {
+    "grid_kwh": 4.71,
+    "battery_kwh": 2.47,
+    "pv_kwh": 2.21,
+    "house_kwh": 5.9,
+    "grid_cost_eur": 2.32
+  }
 }
 ```
 
@@ -56,6 +74,7 @@ All power values are in watts. Any value may be `null`.
 | `soc` | Battery state of charge, % |
 | `price` | Current electricity price, EUR/kWh |
 | `grid_source` | Free text describing where the grid value came from (optional) |
+| `today` | Optional. Energy since local midnight in kWh: `grid_kwh` (imported), `battery_kwh` (discharged), `pv_kwh` (solar yield), `house_kwh`, and `grid_cost_eur` |
 
 ### Example: Home Assistant
 
@@ -91,7 +110,7 @@ Requirements: macOS 14 or later, Xcode 15 or later, and
    allow it.
 4. Right-click the desktop, choose **Edit Widgets…**, search for **Energie**
    and drag it onto the desktop. Right-click it and choose **Edit "Energie"**
-   to pick the refresh interval.
+   to pick the view (*Now* or *Today*) and the refresh interval.
 
 You can also set or change the endpoint later from the menu bar icon
 (**Endpoint…**).

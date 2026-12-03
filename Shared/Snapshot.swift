@@ -13,9 +13,24 @@ struct Snapshot: Codable, Equatable {
     var houseW: Double?
     var soc: Double?
     var price: Double?         // EUR/kWh
+    var today: Today?
+
+    /// Energy since local midnight, kWh. Optional in the JSON.
+    struct Today: Codable, Equatable {
+        var gridKWh: Double?
+        var batteryKWh: Double?
+        var pvKWh: Double?
+        var houseKWh: Double?
+        var gridCostEUR: Double?
+
+        enum CodingKeys: String, CodingKey {
+            case gridKWh = "grid_kwh", batteryKWh = "battery_kwh", pvKWh = "pv_kwh"
+            case houseKWh = "house_kwh", gridCostEUR = "grid_cost_eur"
+        }
+    }
 
     enum CodingKeys: String, CodingKey {
-        case time, soc, price
+        case time, soc, price, today
         case gridImportW = "grid_import_w", gridExportW = "grid_export_w", gridSource = "grid_source"
         case pvW = "pv_w", batteryW = "battery_w", houseW = "house_w"
     }
@@ -24,7 +39,9 @@ struct Snapshot: Codable, Equatable {
 
     static let placeholder = Snapshot(time: Int(Date().timeIntervalSince1970), gridImportW: 120,
                                       gridExportW: 0, gridSource: "tibber", pvW: 1850, batteryW: 640,
-                                      houseW: 2400, soc: 78, price: 0.31)
+                                      houseW: 2400, soc: 78, price: 0.31,
+                                      today: Today(gridKWh: 4.7, batteryKWh: 2.5, pvKWh: 2.2,
+                                                   houseKWh: 5.9, gridCostEUR: 2.32))
 }
 
 enum Store {
@@ -75,6 +92,14 @@ enum Fmt {
         let a = abs(w)
         if a < 1000 { return "\(Int(a.rounded())) W" }
         return String(format: "%.1f kW", a / 1000).replacingOccurrences(of: ".", with: ",")
+    }
+    static func kwh(_ v: Double?) -> String {
+        guard let v else { return "–" }
+        return String(format: "%.1f kWh", v).replacingOccurrences(of: ".", with: ",")
+    }
+    static func eur(_ v: Double?) -> String {
+        guard let v else { return "–" }
+        return String(format: "%.2f €", v).replacingOccurrences(of: ".", with: ",")
     }
     static func ct(_ eur: Double?) -> String {
         guard let eur else { return "–" }

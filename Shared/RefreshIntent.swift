@@ -12,12 +12,25 @@ enum RefreshInterval: Int, AppEnum, CaseIterable {
     var seconds: TimeInterval { TimeInterval(rawValue) }
 }
 
+/// What a small or medium widget shows. The large size shows both.
+enum WidgetMode: String, AppEnum, CaseIterable {
+    case now, today
+
+    static var typeDisplayRepresentation: TypeDisplayRepresentation = "View"
+    static var caseDisplayRepresentations: [WidgetMode: DisplayRepresentation] = [
+        .now: "Now", .today: "Today",
+    ]
+}
+
 struct EnergieConfig: WidgetConfigurationIntent {
     static var title: LocalizedStringResource = "Energie"
     static var description = IntentDescription("Grid, solar, battery and house power.")
 
     @Parameter(title: "Refresh", default: .s5)
     var interval: RefreshInterval
+
+    @Parameter(title: "View", default: .now)
+    var view: WidgetMode
 }
 
 extension WidgetCenter {
