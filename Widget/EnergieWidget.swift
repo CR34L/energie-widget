@@ -5,13 +5,22 @@ struct Entry: TimelineEntry {
     let date: Date
     let snapshot: Snapshot?
     var mode: WidgetMode = .now
+    var showTodayCost = true
+    var showMonthCost = true
+}
+
+extension Entry {
+    init(_ date: Date, _ snapshot: Snapshot?, _ c: EnergieConfig) {
+        self.init(date: date, snapshot: snapshot, mode: c.view,
+                  showTodayCost: c.showTodayCost, showMonthCost: c.showMonthCost)
+    }
 }
 
 struct Provider: AppIntentTimelineProvider {
     func placeholder(in context: Context) -> Entry { Entry(date: .now, snapshot: .placeholder) }
 
     func snapshot(for configuration: EnergieConfig, in context: Context) async -> Entry {
-        Entry(date: .now, snapshot: context.isPreview ? .placeholder : Store.load(), mode: configuration.view)
+        Entry(.now, context.isPreview ? .placeholder : Store.load(), configuration)
     }
 
     func timeline(for configuration: EnergieConfig, in context: Context) async -> Timeline<Entry> {
@@ -24,8 +33,7 @@ struct Provider: AppIntentTimelineProvider {
         // macOS may redraw less often than asked; the app also triggers reloads
         // at this interval while it runs.
         let next = Date.now.addingTimeInterval(configuration.interval.seconds)
-        return Timeline(entries: [Entry(date: .now, snapshot: snapshot, mode: configuration.view)],
-                        policy: .after(next))
+        return Timeline(entries: [Entry(.now, snapshot, configuration)], policy: .after(next))
     }
 }
 
@@ -123,6 +131,11 @@ struct NowView: View {
 
 struct TodayView: View {
     let t: Snapshot.Today?
+    var month: Snapshot.Month? = nil
+    var showCost = true
+    var showMonth = true
+    /// Medium size: today's cost and the month share one row to fit the height.
+    var oneCostRow = false
     let compact: Bool
     var body: some View {
         VStack(alignment: .leading, spacing: compact ? 4 : 7) {
@@ -137,7 +150,19 @@ struct TodayView: View {
             Row(icon: "bolt.fill", color: .red, label: L("Grid", "Bezug"), value: Fmt.kwh(t?.gridKWh))
             Row(icon: "battery.75percent", color: .green, label: L("Battery", "Batterie"), value: Fmt.kwh(t?.batteryKWh))
             Row(icon: "sun.max.fill", color: .yellow, label: L("Solar", "Sonne"), value: Fmt.kwh(t?.pvKWh))
-            Row(icon: "eurosign.circle", color: .secondary, label: L("Cost", "Kosten"), value: Fmt.eur(t?.gridCostEUR))
+            let today = showCost ? t?.gridCostEUR : nil
+            let monthCost = showMonth ? month?.gridCostEUR : nil
+            if oneCostRow, let today, let monthCost {
+                Row(icon: "eurosign.circle", color: .secondary, label: L("Cost", "Kosten"),
+                    value: "\(Fmt.eur(today))  ·  \(L("Month", "Monat")) \(Fmt.eur(monthCost))")
+            } else {
+                if let today {
+                    Row(icon: "eurosign.circle", color: .secondary, label: L("Cost", "Kosten"), value: Fmt.eur(today))
+                }
+                if let monthCost {
+                    Row(icon: "calendar", color: .secondary, label: L("Month", "Monat"), value: Fmt.eur(monthCost))
+                }
+            }
         }
     }
 }
@@ -169,11 +194,11 @@ struct EnergieEntryView: View {
                 case .systemLarge, .systemExtraLarge:
                     NowView(s: s, compact: false)
                     Divider()
-                    TodayView(t: s.today, compact: false)
+                    TodayView(t: s.today, month: s.month, showCost: entry.showTodayCost, showMonth: entry.showMonthCost, compact: false)
                 case .systemSmall:
-                    if entry.mode == .today { TodayView(t: s.today, compact: true) } else { NowView(s: s, compact: true) }
+                    if entry.mode == .today { TodayView(t: s.today, month: s.month, showCost: entry.showTodayCost, showMonth: entry.showMonthCost, compact: true) } else { NowView(s: s, compact: true) }
                 default:
-                    if entry.mode == .today { TodayView(t: s.today, compact: false) } else { NowView(s: s, compact: false) }
+                    if entry.mode == .today { TodayView(t: s.today, month: s.month, showCost: entry.showTodayCost, showMonth: entry.showMonthCost, oneCostRow: true, compact: false) } else { NowView(s: s, compact: false) }
                 }
                 Spacer(minLength: 0)
                 Footer(s: s, showPrice: family != .systemSmall)

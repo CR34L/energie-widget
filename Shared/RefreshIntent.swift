@@ -31,6 +31,12 @@ struct EnergieConfig: WidgetConfigurationIntent {
 
     @Parameter(title: "View", default: .now)
     var view: WidgetMode
+
+    @Parameter(title: "Show today's cost", default: true)
+    var showTodayCost: Bool
+
+    @Parameter(title: "Show month cost", default: true)
+    var showMonthCost: Bool
 }
 
 extension WidgetCenter {

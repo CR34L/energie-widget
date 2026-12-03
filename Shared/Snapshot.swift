@@ -14,6 +14,14 @@ struct Snapshot: Codable, Equatable {
     var soc: Double?
     var price: Double?         // EUR/kWh
     var today: Today?
+    var month: Month?
+
+    /// Month to date (e.g. from the electricity supplier). Optional in the JSON.
+    struct Month: Codable, Equatable {
+        var gridKWh: Double?
+        var gridCostEUR: Double?
+        enum CodingKeys: String, CodingKey { case gridKWh = "grid_kwh", gridCostEUR = "grid_cost_eur" }
+    }
 
     /// Energy since local midnight, kWh. Optional in the JSON.
     struct Today: Codable, Equatable {
@@ -30,7 +38,7 @@ struct Snapshot: Codable, Equatable {
     }
 
     enum CodingKeys: String, CodingKey {
-        case time, soc, price, today
+        case time, soc, price, today, month
         case gridImportW = "grid_import_w", gridExportW = "grid_export_w", gridSource = "grid_source"
         case pvW = "pv_w", batteryW = "battery_w", houseW = "house_w"
     }
@@ -41,7 +49,8 @@ struct Snapshot: Codable, Equatable {
                                       gridExportW: 0, gridSource: "tibber", pvW: 1850, batteryW: 640,
                                       houseW: 2400, soc: 78, price: 0.31,
                                       today: Today(gridKWh: 4.7, batteryKWh: 2.5, pvKWh: 2.2,
-                                                   houseKWh: 5.9, gridCostEUR: 2.32))
+                                                   houseKWh: 5.9, gridCostEUR: 2.32),
+                                      month: Month(gridKWh: 55.5, gridCostEUR: 25.81))
 }
 
 enum Store {

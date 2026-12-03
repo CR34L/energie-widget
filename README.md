@@ -11,7 +11,10 @@ energy stack.
 
 - **Now:** grid, solar, battery and house power.
 - **Today:** energy since midnight from the grid, the battery and the sun, with
-  a stacked bar, house total and grid cost.
+  a stacked bar and the house total.
+- **Costs (optional):** today's grid cost and the month-to-date cost, each
+  switchable under *Edit Widget*. Rows are hidden when your server doesn't
+  provide the values, so nothing depends on a particular supplier.
 - **Sizes:** small and medium show *Now* or *Today* (choose under *Edit
   Widget*); large shows both.
 - **Refresh:** 1 s, 2 s, 5 s, 10 s or 30 s, chosen per widget under *Edit Widget*.
@@ -60,6 +63,10 @@ All power values are in watts. Any value may be `null`.
     "pv_kwh": 2.21,
     "house_kwh": 5.9,
     "grid_cost_eur": 2.32
+  },
+  "month": {
+    "grid_kwh": 55.5,
+    "grid_cost_eur": 25.81
   }
 }
 ```
@@ -75,6 +82,7 @@ All power values are in watts. Any value may be `null`.
 | `price` | Current electricity price, EUR/kWh |
 | `grid_source` | Free text describing where the grid value came from (optional) |
 | `today` | Optional. Energy since local midnight in kWh: `grid_kwh` (imported), `battery_kwh` (discharged), `pv_kwh` (solar yield), `house_kwh`, and `grid_cost_eur` |
+| `month` | Optional. Month to date: `grid_kwh` and `grid_cost_eur` (for example from your electricity supplier) |
 
 ### Example: Home Assistant
 
@@ -90,6 +98,10 @@ export PV=sensor.pv_power
 export HOUSE=sensor.house_power
 python3 examples/ha_now_server.py --port 5080
 ```
+
+Optional: `TODAY_GRID`, `TODAY_BATTERY`, `TODAY_PV`, `TODAY_HOUSE` (kWh),
+`TODAY_COST`, `MONTH_GRID` (kWh) and `MONTH_COST` (EUR) fill the `today` and
+`month` blocks. Leave them unset to opt out.
 
 If you don't set a battery sensor, the server derives battery power as house
 minus solar minus net grid.
@@ -110,7 +122,8 @@ Requirements: macOS 14 or later, Xcode 15 or later, and
    allow it.
 4. Right-click the desktop, choose **Edit Widgets…**, search for **Energie**
    and drag it onto the desktop. Right-click it and choose **Edit "Energie"**
-   to pick the view (*Now* or *Today*) and the refresh interval.
+   to pick the view (*Now* or *Today*), the refresh interval, and whether to
+   show today's cost and the month cost.
 
 You can also set or change the endpoint later from the menu bar icon
 (**Endpoint…**).
