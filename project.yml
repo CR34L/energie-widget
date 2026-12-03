@@ -42,7 +42,7 @@ targets:
     sources: [Widget, Shared]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_PREFIX).widget
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_PREFIX).EnergieWidget
     info:
       path: Widget/Info.plist
       properties:
