@@ -15,7 +15,7 @@ the JSON the widget expects. Standard library only.
     export PRICE=sensor.electricity_price         # optional, EUR/kWh
     # optional "today" / "month" blocks (leave unset to opt out):
     export TODAY_GRID=... TODAY_BATTERY=... TODAY_PV=... TODAY_HOUSE=...   # kWh
-    export TODAY_COST=... MONTH_GRID=... MONTH_COST=...                     # kWh / EUR
+    export TODAY_COST=... TODAY_LOSS=... MONTH_GRID=... MONTH_COST=...      # EUR / kWh
     python3 ha_now_server.py --port 5080
 
 Without BATTERY, battery power is derived as house - pv - (import - export).
@@ -54,7 +54,8 @@ def snapshot():
            "house_w": house, "soc": state(env("SOC")), "price": state(env("PRICE"))}
     today = {key: state(env(var)) for key, var in (
         ("grid_kwh", "TODAY_GRID"), ("battery_kwh", "TODAY_BATTERY"), ("pv_kwh", "TODAY_PV"),
-        ("house_kwh", "TODAY_HOUSE"), ("grid_cost_eur", "TODAY_COST")) if env(var)}
+        ("house_kwh", "TODAY_HOUSE"), ("grid_cost_eur", "TODAY_COST"),
+        ("loss_kwh", "TODAY_LOSS")) if env(var)}
     month = {key: state(env(var)) for key, var in (
         ("grid_kwh", "MONTH_GRID"), ("grid_cost_eur", "MONTH_COST")) if env(var)}
     if today:

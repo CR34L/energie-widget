@@ -37,6 +37,9 @@ struct EnergieConfig: WidgetConfigurationIntent {
 
     @Parameter(title: "Show month cost", default: true)
     var showMonthCost: Bool
+
+    @Parameter(title: "Show conversion loss", default: true)
+    var showLoss: Bool
 }
 
 extension WidgetCenter {

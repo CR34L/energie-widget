@@ -30,10 +30,11 @@ struct Snapshot: Codable, Equatable {
         var pvKWh: Double?
         var houseKWh: Double?
         var gridCostEUR: Double?
+        var lossKWh: Double?       // inverter/charger conversion loss
 
         enum CodingKeys: String, CodingKey {
             case gridKWh = "grid_kwh", batteryKWh = "battery_kwh", pvKWh = "pv_kwh"
-            case houseKWh = "house_kwh", gridCostEUR = "grid_cost_eur"
+            case houseKWh = "house_kwh", gridCostEUR = "grid_cost_eur", lossKWh = "loss_kwh"
         }
     }
 
@@ -49,7 +50,7 @@ struct Snapshot: Codable, Equatable {
                                       gridExportW: 0, gridSource: "tibber", pvW: 1850, batteryW: 640,
                                       houseW: 2400, soc: 78, price: 0.31,
                                       today: Today(gridKWh: 4.7, batteryKWh: 2.5, pvKWh: 2.2,
-                                                   houseKWh: 5.9, gridCostEUR: 2.32),
+                                                   houseKWh: 5.9, gridCostEUR: 2.32, lossKWh: 0.74),
                                       month: Month(gridKWh: 55.5, gridCostEUR: 25.81))
 }
 

@@ -11,7 +11,8 @@ energy stack.
 
 - **Now:** grid, solar, battery and house power.
 - **Today:** energy since midnight from the grid, the battery and the sun, with
-  a stacked bar and the house total.
+  a stacked bar, the house total and the inverter/charger conversion loss
+  (can be switched off).
 - **Costs (optional):** today's grid cost and the month-to-date cost, each
   switchable under *Edit Widget*. Rows are hidden when your server doesn't
   provide the values, so nothing depends on a particular supplier.
@@ -62,7 +63,8 @@ All power values are in watts. Any value may be `null`.
     "battery_kwh": 2.47,
     "pv_kwh": 2.21,
     "house_kwh": 5.9,
-    "grid_cost_eur": 2.32
+    "grid_cost_eur": 2.32,
+    "loss_kwh": 0.74
   },
   "month": {
     "grid_kwh": 55.5,
@@ -81,7 +83,7 @@ All power values are in watts. Any value may be `null`.
 | `soc` | Battery state of charge, % |
 | `price` | Current electricity price, EUR/kWh |
 | `grid_source` | Free text describing where the grid value came from (optional) |
-| `today` | Optional. Energy since local midnight in kWh: `grid_kwh` (imported), `battery_kwh` (discharged), `pv_kwh` (solar yield), `house_kwh`, and `grid_cost_eur` |
+| `today` | Optional. Energy since local midnight in kWh: `grid_kwh` (imported), `battery_kwh` (discharged), `pv_kwh` (solar yield), `house_kwh`, `grid_cost_eur`, and `loss_kwh` (conversion loss: everything in minus everything out) |
 | `month` | Optional. Month to date: `grid_kwh` and `grid_cost_eur` (for example from your electricity supplier) |
 
 ### Example: Home Assistant
@@ -100,7 +102,7 @@ python3 examples/ha_now_server.py --port 5080
 ```
 
 Optional: `TODAY_GRID`, `TODAY_BATTERY`, `TODAY_PV`, `TODAY_HOUSE` (kWh),
-`TODAY_COST`, `MONTH_GRID` (kWh) and `MONTH_COST` (EUR) fill the `today` and
+`TODAY_COST`, `TODAY_LOSS` (kWh), `MONTH_GRID` (kWh) and `MONTH_COST` (EUR) fill the `today` and
 `month` blocks. Leave them unset to opt out.
 
 If you don't set a battery sensor, the server derives battery power as house
@@ -123,7 +125,7 @@ Requirements: macOS 14 or later, Xcode 15 or later, and
 4. Right-click the desktop, choose **Edit Widgets…**, search for **Energie**
    and drag it onto the desktop. Right-click it and choose **Edit "Energie"**
    to pick the view (*Now* or *Today*), the refresh interval, and whether to
-   show today's cost and the month cost.
+   show today's cost, the month cost and the conversion loss.
 
 You can also set or change the endpoint later from the menu bar icon
 (**Endpoint…**).

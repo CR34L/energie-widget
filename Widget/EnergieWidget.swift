@@ -7,12 +7,13 @@ struct Entry: TimelineEntry {
     var mode: WidgetMode = .now
     var showTodayCost = true
     var showMonthCost = true
+    var showLoss = true
 }
 
 extension Entry {
     init(_ date: Date, _ snapshot: Snapshot?, _ c: EnergieConfig) {
         self.init(date: date, snapshot: snapshot, mode: c.view,
-                  showTodayCost: c.showTodayCost, showMonthCost: c.showMonthCost)
+                  showTodayCost: c.showTodayCost, showMonthCost: c.showMonthCost, showLoss: c.showLoss)
     }
 }
 
@@ -134,6 +135,7 @@ struct TodayView: View {
     var month: Snapshot.Month? = nil
     var showCost = true
     var showMonth = true
+    var showLoss = true
     /// Medium size: today's cost and the month share one row to fit the height.
     var oneCostRow = false
     let compact: Bool
@@ -142,8 +144,13 @@ struct TodayView: View {
             HStack {
                 Text(L("Today", "Heute")).font(.caption.weight(.semibold))
                 Spacer()
-                if !compact, let house = t?.houseKWh {
-                    Text("\(L("House", "Haus")) \(Fmt.kwh(house))").font(.caption).foregroundStyle(.secondary)
+                // House total and conversion loss share the header to save a row.
+                let loss = showLoss ? t?.lossKWh : nil
+                let house = compact ? nil : t?.houseKWh
+                let parts = [house.map { "\(L("House", "Haus")) \(Fmt.kwh($0))" },
+                             loss.map { "\(L("Loss", "Verlust")) \(Fmt.kwh($0))" }].compactMap { $0 }
+                if !parts.isEmpty {
+                    Text(parts.joined(separator: " · ")).font(.caption).foregroundStyle(.secondary).lineLimit(1)
                 }
             }
             SourceBar(parts: [(t?.gridKWh ?? 0, .red), (t?.batteryKWh ?? 0, .green), (t?.pvKWh ?? 0, .yellow)])
@@ -194,11 +201,11 @@ struct EnergieEntryView: View {
                 case .systemLarge, .systemExtraLarge:
                     NowView(s: s, compact: false)
                     Divider()
-                    TodayView(t: s.today, month: s.month, showCost: entry.showTodayCost, showMonth: entry.showMonthCost, compact: false)
+                    TodayView(t: s.today, month: s.month, showCost: entry.showTodayCost, showMonth: entry.showMonthCost, showLoss: entry.showLoss, compact: false)
                 case .systemSmall:
-                    if entry.mode == .today { TodayView(t: s.today, month: s.month, showCost: entry.showTodayCost, showMonth: entry.showMonthCost, compact: true) } else { NowView(s: s, compact: true) }
+                    if entry.mode == .today { TodayView(t: s.today, month: s.month, showCost: entry.showTodayCost, showMonth: entry.showMonthCost, showLoss: entry.showLoss, compact: true) } else { NowView(s: s, compact: true) }
                 default:
-                    if entry.mode == .today { TodayView(t: s.today, month: s.month, showCost: entry.showTodayCost, showMonth: entry.showMonthCost, oneCostRow: true, compact: false) } else { NowView(s: s, compact: false) }
+                    if entry.mode == .today { TodayView(t: s.today, month: s.month, showCost: entry.showTodayCost, showMonth: entry.showMonthCost, showLoss: entry.showLoss, oneCostRow: true, compact: false) } else { NowView(s: s, compact: false) }
                 }
                 Spacer(minLength: 0)
                 Footer(s: s, showPrice: family != .systemSmall)
